@@ -1,7 +1,7 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "description": [
-    "Base config without automerge: config:best-practices (pinned GitHub Actions and Docker digests, weekly lock file maintenance, pinned npm devDependencies, abandonment detection, config migration PRs, 3-day release age for npm only), semantic commits and one grouped PR for patch and stable minor updates. No custom release age: other updates are proposed as soon as they are released."
+    "Base config without automerge: config:best-practices (pinned GitHub Actions and Docker digests, weekly lock file maintenance, pinned npm devDependencies, abandonment detection, config migration PRs, 3-day release age for npm only), semantic commits and one grouped PR for patch and stable minor updates. Node.js runtime versions (node-version datasource) wait 3 days, so Cloudflare builds can install them; other updates are proposed as soon as they are released."
   ],
   "extends": [
     "config:best-practices",
@@ -20,6 +20,11 @@
       "matchManagers": ["composer"],
       "matchDepNames": ["php"],
       "enabled": false
+    },
+    {
+      "description": "Wait 3 days before proposing a new Node.js runtime version (.nvmrc, .node-version, engines via the node-version datasource). Cloudflare Workers/Pages builds install Node through asdf, which only knows a release once nodenv/node-build ships its definition, usually a day or more after nodejs.org; until then the build fails at 'Installing nodejs <version>'. Node.js versions are not in lock files, so this cannot cause lock file downgrades",
+      "matchDatasources": ["node-version"],
+      "minimumReleaseAge": "3 days"
     },
     {
       "description": "Do not pin digests for versions read from action inputs (depType uses-with, e.g. the zizmor-action `version` input, which Renovate reads as the ghcr.io/zizmorcore/zizmor image). Renovate cannot write a digest into an input, so the update fails and takes the whole Pin dependencies branch down with it; the action accepts only a plain version anyway. Version updates still come through",

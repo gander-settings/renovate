@@ -13,9 +13,9 @@ The presets combine a few measured controls instead of accepting every update bl
 
 ## Release age
 
-`base` sets no release age of its own. It follows `config:best-practices`: npm packages wait 3 days (`security:minimumReleaseAgeNpm`, against malicious releases and npm's 72-hour unpublish window), every other update is proposed as soon as it is released. The exceptions are Docker image digest updates and 0.x minors of the allowlisted `zizmorcore/zizmor-action`, which wait 3 days (see the table below). Vulnerability fixes never wait.
+`base` follows `config:best-practices`: npm packages wait 3 days (`security:minimumReleaseAgeNpm`, against malicious releases and npm's 72-hour unpublish window). Its only release age of its own is for Node.js runtime versions (`node-version` datasource: `.nvmrc`, `.node-version`), which wait 3 days: Cloudflare Workers/Pages builds install Node.js through asdf, which knows a release only once `nodenv/node-build` ships its definition, usually a day or more after nodejs.org, and fail at `Installing nodejs <version>` until then. Every other update is proposed as soon as it is released. The exceptions are Docker image digest updates and 0.x minors of the allowlisted `zizmorcore/zizmor-action`, which wait 3 days (see the table below). Vulnerability fixes never wait.
 
-A custom release age per update type was dropped on purpose: lock file maintenance has no release age, so it moved the lock files ahead of the versions the update PRs proposed, and those PRs then downgraded packages.
+A custom release age per update type (for packages) was dropped on purpose: lock file maintenance has no release age, so it moved the lock files ahead of the versions the update PRs proposed, and those PRs then downgraded packages.
 
 ## Automerge per update type
 
@@ -41,7 +41,7 @@ Renovate merges the PR itself (`platformAutomerge: false`), on a later run, and 
 
 `base` puts every patch update and every minor update of a stable (>= 1.0) dependency into one PR per repo, "Update all non-major dependencies" (branch `renovate/all-minor-patch`). Fewer PRs and fewer CI runs, while majors and 0.x minors keep their own PRs for review.
 
-- **npm release age still applies per update.** An npm update younger than 3 days is left out of the group; once it is old enough, Renovate adds it to the same branch and CI runs again.
+- **npm release age still applies per update.** An npm update younger than 3 days is left out of the group; once it is old enough, Renovate adds it to the same branch and CI runs again. The same holds for Node.js runtime versions.
 - **Automerge works for the whole group.** Renovate automerges a group only if every update in it is automergeable. 0.x minors are never automerged, so they stay out of the group: one of them would block the rest.
 - **Monorepos.** Patch and stable minor updates of a monorepo join this group; its majors stay grouped per monorepo (`group:monorepos`, part of `config:recommended`).
 - **GitHub Actions pins and digests** are separate update types (`pin`, `pinDigest`, `digest`) and keep their own PRs.
