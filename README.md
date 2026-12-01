@@ -9,7 +9,7 @@ Shareable [Renovate](https://docs.renovatebot.com/config-presets/) presets. Pick
 | Preset | What it does |
 | --- | --- |
 | *(no name)* | `github>gander-settings/renovate` loads `default.json`: `base` plus `automerge`. Start every `extends` with it |
-| `base` | Base config without automerge: `config:best-practices` (GitHub Actions and Docker images pinned to digests, weekly lock file maintenance, pinned npm `devDependencies`, 3-day release age for npm only), semantic commits, one grouped PR per repo for patch and stable (>= 1.0) minor updates, monorepo grouping, no updates of the composer `php` requirement, no digest pins for versions in GitHub Action inputs (e.g. zizmor-action `version`), separate PRs for majors and 0.x minors, no dependency dashboard |
+| `base` | Base config without automerge: `config:best-practices` (GitHub Actions and Docker images pinned to digests, weekly lock file maintenance, pinned npm `devDependencies`, 3-day release age for npm only), 3-day release age for Node.js runtime versions (`.nvmrc`, `.node-version`), semantic commits, one grouped PR per repo for patch and stable (>= 1.0) minor updates, monorepo grouping, no updates of the composer `php` requirement, no digest pins for versions in GitHub Action inputs (e.g. zizmor-action `version`), separate PRs for majors and 0.x minors, no dependency dashboard |
 | `automerge` | Automerges patch updates, minor updates of stable (>= 1.0) dependencies, GitHub Actions pins and digests, Docker Hub image digests (3-day release age), pins of other dependencies, weekly lock file maintenance, plus vulnerability fixes, once every check on the branch is green or skipped (not only the required ones). Major updates are never automerged; minor updates of 0.x dependencies are not either, except the allowlisted `zizmorcore/zizmor-action` (3-day release age) |
 | `forks` | Turns on `forkProcessing`, so Renovate also runs in forks |
 | `pin` | Keeps a tool on one version line, e.g. PHP 7.4.x or Node 12.x. Takes 2 parameters |
@@ -201,7 +201,7 @@ To turn it off in one repo, add `"lockFileMaintenance": {"enabled": false}`:
 
 `base` puts every patch update and every minor update of a stable (>= 1.0) dependency into one PR per repo, "Update all non-major dependencies" (branch `renovate/all-minor-patch`). Major updates and minor updates of 0.x dependencies keep their own PRs.
 
-- No custom release age: updates join the group as soon as they are released (npm packages after 3 days, from `config:best-practices`), and CI runs again on the updated branch.
+- Updates join the group as soon as they are released, except npm packages (3 days, from `config:best-practices`) and Node.js runtime versions (3 days, so Cloudflare builds can install them), and CI runs again on the updated branch.
 - With `automerge`, the group is merged when every check is green. Renovate automerges a group only if every update in it is automergeable, which is why 0.x minors stay out: one of them would block the rest.
 - Patch and stable minor updates of monorepos join this group too; their majors stay grouped per monorepo. GitHub Actions pins and digests are separate update types and keep their own PRs.
 - ⚠️ One red update blocks the whole group. Fix the code, wait for a newer version of the failing package, or hold it back with `before` or `pin`, so the group can merge without it.
